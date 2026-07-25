@@ -1,0 +1,2 @@
+C:\mingw64\bin\ar.exe qc liblob_core.a CMakeFiles/lob_core.dir/src/order_book.cpp.obj
+C:\mingw64\bin\ranlib.exe liblob_core.a
