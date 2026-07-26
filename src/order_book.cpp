@@ -30,7 +30,6 @@ std::vector<Trade> OrderBook::submit_limit(const Order& order_in) {
     }
 
     if (incoming.side == Side::Buy) {
-        // Jump directly between occupied ask levels instead of scanning one by one.
         size_t i = ask_occupied_.find_next_set(0);
         while (i < RANGE && incoming.qty > 0 && i <= incoming_index) {
             PriceLevel& level = ask_levels_[i];
@@ -63,12 +62,12 @@ std::vector<Trade> OrderBook::submit_limit(const Order& order_in) {
             PriceLevel& level = bid_levels_[incoming_index];
             level.price_ticks = incoming.price_ticks;
             level.orders.push_back(incoming);
+            auto it = std::prev(level.orders.end());  // iterator to the order we just added
             bid_occupied_.set(incoming_index);
-            locations_[incoming.id] = OrderLocation{Side::Buy, incoming_index};
+            locations_[incoming.id] = OrderLocation{Side::Buy, incoming_index, it};
         }
 
     } else {
-        // Jump directly between occupied bid levels, scanning downward.
         size_t i = bid_occupied_.find_prev_set(RANGE - 1);
         while (i != static_cast<size_t>(-1) && incoming.qty > 0 && i >= incoming_index) {
             PriceLevel& level = bid_levels_[i];
@@ -94,7 +93,7 @@ std::vector<Trade> OrderBook::submit_limit(const Order& order_in) {
                 bid_occupied_.clear(i);
             }
 
-            if (i == 0) break;  // avoid underflow before calling find_prev_set(i - 1)
+            if (i == 0) break;
             i = bid_occupied_.find_prev_set(i - 1);
         }
 
@@ -102,8 +101,9 @@ std::vector<Trade> OrderBook::submit_limit(const Order& order_in) {
             PriceLevel& level = ask_levels_[incoming_index];
             level.price_ticks = incoming.price_ticks;
             level.orders.push_back(incoming);
+            auto it = std::prev(level.orders.end());
             ask_occupied_.set(incoming_index);
-            locations_[incoming.id] = OrderLocation{Side::Sell, incoming_index};
+            locations_[incoming.id] = OrderLocation{Side::Sell, incoming_index, it};
         }
     }
 
@@ -118,18 +118,12 @@ bool OrderBook::cancel(uint64_t id) {
 
     if (loc_it->second.side == Side::Buy) {
         PriceLevel& level = bid_levels_[index];
-        auto& orders = level.orders;
-        for (auto o_it = orders.begin(); o_it != orders.end(); ++o_it) {
-            if (o_it->id == id) { orders.erase(o_it); break; }
-        }
-        if (orders.empty()) bid_occupied_.clear(index);
+        level.orders.erase(loc_it->second.it);   // O(1) — no scan needed
+        if (level.orders.empty()) bid_occupied_.clear(index);
     } else {
         PriceLevel& level = ask_levels_[index];
-        auto& orders = level.orders;
-        for (auto o_it = orders.begin(); o_it != orders.end(); ++o_it) {
-            if (o_it->id == id) { orders.erase(o_it); break; }
-        }
-        if (orders.empty()) ask_occupied_.clear(index);
+        level.orders.erase(loc_it->second.it);   // O(1) — no scan needed
+        if (level.orders.empty()) ask_occupied_.clear(index);
     }
 
     locations_.erase(loc_it);
