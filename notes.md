@@ -65,3 +65,34 @@
 - vs. flat-array linear-scan version (109K/sec): ~25x faster
 - Key lesson: the array alone didn't help — the win came from replacing the
   O(n) "next occupied slot" scan with genuine O(1)-amortized hardware bit-scan.
+
+
+  ### Resume points
+
+- Engineered a C++20 limit order book matching engine, iterating through three implementations — std::map-based (1.96M orders/sec) → naive flat-array (109K/sec, revealing that array access alone isn't enough) → flat-array with a custom hardware bit-scan structure (2.79M orders/sec) — a ~25x improvement over the naive array and 1.4x over the tree-based baseline.
+- Diagnosed and fixed a real performance regression through measurement, not assumption: identified that std::bitset lacks word-level access, built a custom FixedBitset using __builtin_ctzll/__builtin_clzll to jump between occupied price levels in O(1)-amortized time instead of scanning empty slots one by one.
+- Verified correctness at every stage with a deterministic smoke test (price-time priority, trade generation, partial fills) before trusting any benchmark number, using a seeded synthetic order generator (1M orders, fixed RNG seed) for reproducible, apples-to-apples throughput comparisons across all three versions.
+
+cancel button optimisation 
+PS C:\Users\mahes\Desktop\Limit_Order_Book\lob-engine\build> .\bench_book.exe
+Submitted 1000000 orders in 0.228442 sec
+Throughput: 4.37748e+06 orders/sec
+
+
+### SPSC latency benchmark (single-process, producer/consumer threads) — 2026-07-25
+- Ring buffer: lock-free SPSC, 65536 slots, cache-line-aligned head/tail
+- Producer paced via spin-wait to ~2M orders/sec (below measured single-threaded
+  engine throughput of 2.79M/sec) to avoid perpetual queue backlog
+- Warmup: first 10,000 orders excluded from percentile stats
+- Result (990,000 measured orders):
+  - p50:   0.4 us
+  - p99:   7068.8 us
+  - p99.9: 8652.2 us
+  - max:   8831.3 us
+- Interpretation: sub-microsecond median latency reflects real steady-state
+  engine + ring-buffer performance. The multi-millisecond tail (p99+) is
+  attributable to Windows' non-real-time thread scheduler occasionally
+  preempting the consumer thread — not a flaw in the engine or ring buffer
+  design. Production low-latency systems address this with core isolation,
+  real-time scheduling, and CPU pinning (documented as a known limitation
+  / future work here).

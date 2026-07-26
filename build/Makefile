@@ -154,6 +154,19 @@ bench_book/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\bench_book.dir\build.make CMakeFiles/bench_book.dir/build
 .PHONY : bench_book/fast
 
+#=============================================================================
+# Target rules for targets named latency_bench
+
+# Build rule for target.
+latency_bench: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 latency_bench
+.PHONY : latency_bench
+
+# fast build rule for target.
+latency_bench/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\latency_bench.dir\build.make CMakeFiles/latency_bench.dir/build
+.PHONY : latency_bench/fast
+
 bench/bench_book.obj: bench/bench_book.cpp.obj
 .PHONY : bench/bench_book.obj
 
@@ -177,6 +190,30 @@ bench/bench_book.s: bench/bench_book.cpp.s
 bench/bench_book.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\bench_book.dir\build.make CMakeFiles/bench_book.dir/bench/bench_book.cpp.s
 .PHONY : bench/bench_book.cpp.s
+
+bench/latency_bench.obj: bench/latency_bench.cpp.obj
+.PHONY : bench/latency_bench.obj
+
+# target to build an object file
+bench/latency_bench.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\latency_bench.dir\build.make CMakeFiles/latency_bench.dir/bench/latency_bench.cpp.obj
+.PHONY : bench/latency_bench.cpp.obj
+
+bench/latency_bench.i: bench/latency_bench.cpp.i
+.PHONY : bench/latency_bench.i
+
+# target to preprocess a source file
+bench/latency_bench.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\latency_bench.dir\build.make CMakeFiles/latency_bench.dir/bench/latency_bench.cpp.i
+.PHONY : bench/latency_bench.cpp.i
+
+bench/latency_bench.s: bench/latency_bench.cpp.s
+.PHONY : bench/latency_bench.s
+
+# target to generate assembly for a file
+bench/latency_bench.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\latency_bench.dir\build.make CMakeFiles/latency_bench.dir/bench/latency_bench.cpp.s
+.PHONY : bench/latency_bench.cpp.s
 
 src/main.obj: src/main.cpp.obj
 .PHONY : src/main.obj
@@ -235,11 +272,15 @@ help:
 	@echo ... edit_cache
 	@echo ... rebuild_cache
 	@echo ... bench_book
+	@echo ... latency_bench
 	@echo ... lob_core
 	@echo ... main
 	@echo ... bench/bench_book.obj
 	@echo ... bench/bench_book.i
 	@echo ... bench/bench_book.s
+	@echo ... bench/latency_bench.obj
+	@echo ... bench/latency_bench.i
+	@echo ... bench/latency_bench.s
 	@echo ... src/main.obj
 	@echo ... src/main.i
 	@echo ... src/main.s

@@ -3,6 +3,7 @@
 #include <array>
 #include <unordered_map>
 #include <vector>
+#include <list>
 #include "order.hpp"
 #include "price_level.hpp"
 #include "fixed_bitset.hpp"
@@ -29,6 +30,7 @@ private:
     struct OrderLocation {
         Side side;
         size_t index;
+        std::list<Order>::iterator it;  // direct handle to the order — O(1) erase
     };
     std::unordered_map<uint64_t, OrderLocation> locations_;
 

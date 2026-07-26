@@ -13,3 +13,8 @@ target_link_libraries(main lob_core)
 add_executable(bench_book bench/bench_book.cpp)
 target_link_libraries(bench_book lob_core)
 target_compile_options(bench_book PRIVATE -O3 -march=native)
+
+add_executable(latency_bench bench/latency_bench.cpp)
+target_link_libraries(latency_bench lob_core)
+target_compile_options(latency_bench PRIVATE -O3 -march=native)
+target_link_libraries(latency_bench lob_core winmm)
