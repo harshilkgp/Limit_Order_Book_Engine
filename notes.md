@@ -56,3 +56,12 @@
   realized without a hardware bit-scan to skip empty runs.
 - Next: replace linear scan with __builtin_ctzll/__builtin_clzll based
   jump-to-next-set-bit, to get genuine O(1)-per-match behavior.
+
+  ### Flat-array + bitset rewrite (hardware bit-scan) — 2026-07-25
+- Structure: std::array<PriceLevel, 10000> + FixedBitset (custom, word-based)
+  using __builtin_ctzll/__builtin_clzll for O(1)-amortized jump-to-next-occupied
+- Result: 1,000,000 orders in 0.3587 sec → ~2,788,050 orders/sec
+- vs. std::map baseline (1.96M/sec): ~1.4x faster
+- vs. flat-array linear-scan version (109K/sec): ~25x faster
+- Key lesson: the array alone didn't help — the win came from replacing the
+  O(n) "next occupied slot" scan with genuine O(1)-amortized hardware bit-scan.
