@@ -1,5 +1,7 @@
 #pragma once
 #include <cstdint>
+#include <cstddef>
+#include <bit>
 #include <vector>
 #include <cassert>
 
@@ -38,13 +40,13 @@ public:
         // Check the starting word, masking off bits below 'from'.
         uint64_t word = words_[word_idx] & (~0ULL << bit_offset);
         if (word != 0) {
-            return word_idx * 64 + __builtin_ctzll(word);
+            return word_idx * 64 + std::countr_zero(word);
         }
 
         // Scan subsequent words, skipping whole empty words in one step.
         for (size_t w = word_idx + 1; w < words_.size(); ++w) {
             if (words_[w] != 0) {
-                return w * 64 + __builtin_ctzll(words_[w]);
+                return w * 64 + std::countr_zero(words_[w]);
             }
         }
         return num_bits_;  // nothing found
@@ -62,13 +64,13 @@ public:
         uint64_t mask = (bit_offset == 63) ? ~0ULL : ((1ULL << (bit_offset + 1)) - 1);
         uint64_t word = words_[word_idx] & mask;
         if (word != 0) {
-            return word_idx * 64 + (63 - __builtin_clzll(word));
+            return word_idx * 64 + (63 - std::countl_zero(word));
         }
 
         // Scan earlier words, going backward.
         for (size_t w = word_idx; w-- > 0; ) {
             if (words_[w] != 0) {
-                return w * 64 + (63 - __builtin_clzll(words_[w]));
+                return w * 64 + (63 - std::countl_zero(words_[w]));
             }
         }
         return static_cast<size_t>(-1);  // sentinel: nothing found

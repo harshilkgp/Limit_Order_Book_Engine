@@ -79,7 +79,12 @@ int main() {
         int processed = 0;
 
         while (processed < NUM_ORDERS) {
-            if (ring.pop(t)) {
+            if (!ring.pop(t)) {
+                if (!producer_done.load(std::memory_order_acquire)) continue;
+                // The producer may have published its last item between the
+                // first pop and the done flag. Process that item if present.
+                if (!ring.pop(t)) break;
+            }
                 book.submit_limit(t.order);
                 auto now = std::chrono::steady_clock::now();
                 double us = std::chrono::duration<double, std::micro>(now - t.enqueued_at).count();
@@ -88,14 +93,16 @@ int main() {
                     latencies_us.push_back(us);
                 }
                 ++processed;
-            } else if (producer_done.load(std::memory_order_acquire)) {
-                if (!ring.pop(t)) break;
-            }
         }
     });
 
     producer.join();
     consumer.join();
+
+    if (latencies_us.size() != static_cast<size_t>(NUM_ORDERS - WARMUP_ORDERS)) {
+        std::cerr << "Incomplete benchmark sample count\n";
+        return 1;
+    }
 
     std::sort(latencies_us.begin(), latencies_us.end());
 

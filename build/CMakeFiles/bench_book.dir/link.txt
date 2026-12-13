@@ -1,3 +1,0 @@
-"C:\Program Files\CMake\bin\cmake.exe" -E rm -f CMakeFiles\bench_book.dir/objects.a
-C:\mingw64\bin\ar.exe qc CMakeFiles\bench_book.dir/objects.a @CMakeFiles\bench_book.dir\objects1.rsp
-C:\mingw64\bin\g++.exe -O3 -march=native -DNDEBUG -Wl,--whole-archive CMakeFiles\bench_book.dir/objects.a -Wl,--no-whole-archive -o bench_book.exe -Wl,--out-implib,libbench_book.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\bench_book.dir\linkLibs.rsp

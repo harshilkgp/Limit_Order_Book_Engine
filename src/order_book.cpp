@@ -1,4 +1,6 @@
 #include "order_book.hpp"
+#include <algorithm>
+#include <iterator>
 
 bool OrderBook::price_to_index(int32_t price, size_t& index_out) {
     if (price < MIN_PRICE || price > MAX_PRICE) return false;
