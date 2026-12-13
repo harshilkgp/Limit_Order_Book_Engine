@@ -46,6 +46,8 @@ The paced producer/consumer benchmark used a target 2 million orders/second and 
 | p99.9 | 8,652.2 µs |
 | Maximum | 8,831.3 µs |
 
+A recent Windows functional run reported a **38.9 ms median** during concurrent portfolio work; it did not reproduce the historical 0.4 µs median. See the [latest verification record](docs/VALIDATION.md) for its full sample counts and timings.
+
 Tail spikes matter: quoting only the median hides substantial delays. The notes discuss Windows scheduling as a possible contributor; no scheduler trace is included to establish causation. The throughput generator measures submissions, not an independently validated exchange message mix. Record CPU, OS, compiler, flags and workload when making new comparisons.
 
 ## Layout
